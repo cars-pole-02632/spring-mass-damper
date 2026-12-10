@@ -1,5 +1,5 @@
 import numpy as np
-import matplotlib.pyplot as plt
+
 from scipy.integrate import solve_ivp
 
 class SpringMassDamper:
@@ -124,6 +124,7 @@ def scipy_method(m,c,k,x0,v0,dt,T):
     return spr.scipy_method(x0,v0,dt,T)
 
 if __name__=='__main__':
+    import matplotlib.pyplot as plt
     spr=SpringMassDamper(1,0.5,10)
 
     t, x_euler, v_euler = spr.euler_method(x0=0.1, v0=0.0, dt=0.05, T=10.0)
