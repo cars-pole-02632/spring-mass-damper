@@ -39,6 +39,13 @@ def test_scipy_error(spr):
     t_scipy,x_scipy,v_scipy=spr.scipy_method(x0=0.1,v0=0,dt=0.01,T=10)
     scipy_error=np.max(np.abs(x_ex-x_scipy))
     assert scipy_error<0.000001
+
+def test_rk4_method(spr):
+    t_ex,x_ex,v_ex=spr.exact_solution(x0=0.1,v0=0,dt=0.01,T=10)
+    t_rk4,x_rk4,v_rk4=spr.rk4_method(x0=0.1,v0=0,dt=0.01,T=10)
+    rk4_error=np.max(np.abs(x_ex-x_rk4))
+    assert rk4_error<0.000001
+
     
 
 def test_halving_dt(spr):
@@ -64,10 +71,11 @@ if __name__=='__main__':
     cursor=conn.cursor()
 
     cursor.execute("""
-    create table if not exists dt_table(
+     create table if not exists dt_table(
         dt real,
         error_of_euler_method real,
-        error_of_heun_method real
+        error_of_heun_method real,
+        error_of_rk4_method real
         )
     """)
 
@@ -78,9 +86,10 @@ if __name__=='__main__':
         
         euler_error=max_error(damber,damber.euler_method,dt=dt) 
         heun_error=max_error(damber,damber.heun_method,dt=dt)
+        rk4_error=max_error(damber,damber.rk4_method,dt=dt)
 
-        sql='insert into dt_table (dt,error_of_euler_method,error_of_heun_method) values(?,?,?)'
-        cursor.execute(sql,(dt,euler_error,heun_error))   
+        sql='insert into dt_table (dt,error_of_euler_method,error_of_heun_method,error_of_rk4_method) values(?,?,?,?)'
+        cursor.execute(sql,(dt,euler_error,heun_error,rk4_error))   
 
  
 
@@ -89,10 +98,10 @@ if __name__=='__main__':
     dt_error=cursor.fetchall()
     
 
-    print(f"{'dt':^5}|{'euler_error':^10}|{'heun_error':^10}")
-    print("-"*30)
+    print(f"{'dt':^5}|{'euler_error':^10}|{'heun_error':^11}|{'rk4_error':^10}")
+    print("-"*50)
     for line in dt_error:
-        dt,euler_error,heun_error=line
-        print(f"{dt:>5.5}|{euler_error:>11.3e}|{heun_error:>11.3e}")
+        dt,euler_error,heun_error,rk4_error=line
+        print(f"{dt:>5.5}|{euler_error:>11.3e}|{heun_error:>11.3e}|{rk4_error:>11.3e}")
     conn.close()
 

@@ -34,7 +34,7 @@ def simulate(m:float=Query(default=1.0, ge=0.5, le=5.0),
     t, x_heun, v_heun = spr.heun_method(x0, v0, dt, T=10.0)
     t,x_exact,v_exact=spr.exact_solution(x0, v0, dt, T=10.0)
     t,x_scipy,v_scipy=spr.scipy_method(x0, v0, dt, T=10.0)
-
+    t,x_rk4,v_rk4 =spr.rk4_method(x0, v0, dt, T=10.0)
 
 
 
@@ -43,7 +43,8 @@ def simulate(m:float=Query(default=1.0, ge=0.5, le=5.0),
              "exact": { "x": x_exact.tolist()},
              "euler":make_result(x_euler,x_exact),
              "heun":make_result(x_heun,x_exact),
-             "scipy":make_result(x_scipy,x_exact)
+             "scipy":make_result(x_scipy,x_exact),
+             "rk4":make_result(x_rk4,x_exact)
     }
              
    

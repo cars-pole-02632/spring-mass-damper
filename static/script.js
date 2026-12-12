@@ -65,7 +65,8 @@ async function springmassdampa() {
             const methods = [
                 { name: 'Euler', info: data.euler },
                 { name: 'Heun', info: data.heun },
-                { name: 'SciPy', info: data.scipy }
+                { name: 'SciPy', info: data.scipy },
+                { name: 'Rk4',info: data.rk4}
             ];
 
             const allerrors = methods
@@ -117,6 +118,12 @@ async function springmassdampa() {
                             data: data.scipy.x,
                             pointRadius: 0,
                             borderWidth: 2
+                        },
+                        {
+                            label: 'rk4_method',
+                            data: data.rk4.x,
+                            pointRadius: 0,
+                            borderWidth: 2
                         }
                     ]
 
@@ -157,6 +164,12 @@ async function springmassdampa() {
                         {
                             label: 'scipy_method',
                             data: data.scipy.error,
+                            pointRadius: 0,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'rk4_method',
+                            data: data.rk4.error,
                             pointRadius: 0,
                             borderWidth: 2
                         }

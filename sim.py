@@ -106,6 +106,43 @@ class SpringMassDamper:
 
         return sol.t,sol.y[0],sol.y[1]
 
+    def rk4_method(self,x0,v0,dt,T):
+        n_steps = int(round(T / dt))
+        t= np.linspace(0, T, n_steps + 1)
+        
+        
+        #settitg x and v arry
+        x=np.zeros(n_steps+1)
+        v=np.zeros(n_steps+1)
+        
+        x[0]=x0
+        v[0]=v0
+
+        for i in range(n_steps):
+            k_x1=v[i]
+            k_v1=self.acceleration(x[i],v[i])
+
+            x2=x[i]+0.5*dt*k_x1
+            v2=v[i]+0.5*dt*k_v1
+            k_x2=v2
+            k_v2=self.acceleration(x2,v2)
+
+            x3=x[i]+0.5*dt*k_x2
+            v3=v[i]+0.5*dt*k_v2
+            k_x3=v3
+            k_v3=self.acceleration(x3,v3)
+
+            x4=x[i]+dt*k_x3
+            v4=v[i]+dt*k_v3
+            k_x4=v4
+            kv_4=self.acceleration(x4,v4)
+
+            x[i+1]=x[i]+dt*(k_x1+2*k_x2+2*k_x3+k_x4)/6
+            v[i+1]=v[i]+dt*(k_v1+2*k_v2+2*k_v3+kv_4)/6
+
+        return t,x,v
+        
+
 #test
 def solve_euler(m,c,k,x0,v0,dt,T):
     spr=SpringMassDamper(m,c,k)
@@ -123,6 +160,10 @@ def scipy_method(m,c,k,x0,v0,dt,T):
     spr=SpringMassDamper(m,c,k)
     return spr.scipy_method(x0,v0,dt,T)
 
+def rkr_method(m,c,k,x0,v0,dt,T):
+    spr=SpringMassDamper(m,c,k)
+    return spr.rk4_method(x0,v0,dt,T)
+
 if __name__=='__main__':
     import matplotlib.pyplot as plt
     spr=SpringMassDamper(1,0.5,10)
@@ -131,10 +172,13 @@ if __name__=='__main__':
     t, x_heun, v_heun = spr.heun_method(x0=0.1, v0=0.0, dt=0.05, T=10.0)
     t,x_exact,v_exact=spr.exact_solution(x0=0.1, v0=0.0, dt=0.05, T=10.0)
     t,x_scipy,v_scipy=spr.scipy_method(x0=0.1, v0=0.0, dt=0.05, T=10.0)
+    t,x_rk4,v_rk4 =spr.rk4_method(x0=0.1, v0=0.0, dt=0.05, T=10.0)
+
     plt.plot(t, x_euler, label="Euler", linestyle="--")
     plt.plot(t, x_heun, label="Heun (Improved Euler)")
     plt.plot(t,x_exact,label="Exact sol",color="blue")
     plt.plot(t,x_scipy,label="Scipy ipv sol",color="yellow")
+    plt.plot(t,x_rk4,label="RK4-method",color="purple")
 
     plt.xlabel("Time [s]")
     plt.ylabel("Position [m]")
