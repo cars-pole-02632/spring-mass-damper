@@ -2,3 +2,4 @@ dt_change_experiment.db
 requirement.pdf
 .venv/
 __pycache__/
+.env

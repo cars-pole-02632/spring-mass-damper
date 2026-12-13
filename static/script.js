@@ -45,7 +45,8 @@ async function springmassdampa() {
         button.disabled=true;
 
         result.textContent = '計算中...';
-        const response = await fetch(`/api/simulate?m=${m_input.value}&c=${c_input.value}&k=${k_input.value}&x0=${x0_input.value}&v0=${v0_input.value}&dt=${dt_select.value}`);
+        const query=`?m=${m_input.value}&c=${c_input.value}&k=${k_input.value}&x0=${x0_input.value}&v0=${v0_input.value}&dt=${dt_select.value}`
+    const response = await fetch(`/api/simulate${query}`);
         const box = document.getElementById('chart_box');
         if (!response.ok) {
             if (x_chart) {
@@ -185,10 +186,13 @@ async function springmassdampa() {
                 }
             });
 
-
+            
+            const csv_downloader=document.getElementById('csv_link');
+            csv_downloader.href=`/api/simulate.csv${query}`;
         }
     } catch (error) {
         //aaa
+        console.error(error);
         result.textContent = '通信失敗しました。サーバーの状況を確認してください';
 
     } finally {
